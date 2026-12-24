@@ -60,7 +60,7 @@ function render(){
 async function init(){
  $("#year").textContent=new Date().getFullYear();
  if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase){supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data}=await supabase.auth.getSession();user=data.session?.user||null;supabase.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAccount();loadLikes();});await loadRemoteStats();}
- syncAccount();render();
+ syncAccount();await loadLikes();render();
 }
 function syncAccount(){$("#loginBtn").hidden=!!user;$("#profileBtn").hidden=!user;$("#profileBtn").textContent=(user?.user_metadata?.display_name||user?.email||"?").slice(0,1).toUpperCase();$("#profileBtn").title=user?.email||"Account"}
 async function loadRemoteStats(){if(!supabase)return;const {data}=await supabase.from("rjth_projects").select("id,likes_count,downloads_count");if(data)for(const row of data){const p=projects.find(x=>x.id===row.id);if(p){p.likes=row.likes_count||0;p.downloads=row.downloads_count||0}}}
